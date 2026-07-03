@@ -1,0 +1,42 @@
+{
+  "name": "maestro",
+  "version": "1.0.0",
+  "description": "MAESTRO — seu PC no piloto automático. Automações em português natural, modos de um clique e organização automática de arquivos.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron --class=maestro --disable-vulkan --disable-gpu --disable-gpu-compositing --ozone-platform=x11 .",
+    "test": "node --test tests/*.test.js",
+    "dist": "electron-builder --linux"
+  },
+  "keywords": [
+    "automacao",
+    "desktop",
+    "electron"
+  ],
+  "author": "Mateus",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.mateus.maestro",
+    "productName": "MAESTRO",
+    "files": [
+      "src/**/*",
+      "ui/**/*",
+      "assets/**/*"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "synopsis": "Seu PC no piloto automático",
+      "maintainer": "Mateus <icbmmateus16@users.noreply.github.com>"
+    }
+  }
+}

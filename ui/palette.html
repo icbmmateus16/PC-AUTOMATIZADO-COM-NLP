@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>MAESTRO — Paleta</title>
+  <style>
+    :root {
+      --bg1: #0b0d15;
+      --panel2: rgba(255, 255, 255, 0.05);
+      --line: rgba(255, 255, 255, 0.065);
+      --line2: rgba(255, 255, 255, 0.11);
+      --txt: #eceef6;
+      --txt2: #9298ad;
+      --txt3: #565b6e;
+      --violet: #7c5cfc;
+      --verde: #34d399;
+      --vermelho: #f87171;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', 'Ubuntu Sans', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg1);
+      color: var(--txt);
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+    }
+    .barra {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line2);
+      border-radius: 10px;
+      padding: 0 14px;
+      background: var(--panel2);
+    }
+    .barra .logo { font-size: 15px; }
+    input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--txt);
+      font-size: 15px;
+      font-family: inherit;
+      padding: 14px 0;
+    }
+    input::placeholder { color: var(--txt3); }
+    .resultados { margin-top: 10px; overflow-y: auto; flex: 1; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--txt2);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .row.sel, .row:hover { background: rgba(124,92,252,.14); color: var(--txt); }
+    .row .emoji { font-size: 16px; }
+    .row .tag { margin-left: auto; font-size: 10.5px; color: var(--txt3); letter-spacing: .5px; }
+    .preview {
+      margin-top: 10px;
+      border: 1px solid var(--line2);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+    }
+    .preview .linha { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .chip {
+      background: rgba(124,92,252,.12);
+      border: 1px solid rgba(124,92,252,.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--txt);
+    }
+    .chip.acao { background: rgba(45,212,238,.08); border-color: rgba(45,212,238,.3); }
+    .seta { color: var(--txt3); }
+    .erro { color: var(--vermelho); font-size: 13px; }
+    .dica { color: var(--txt3); font-size: 11.5px; margin-top: 8px; line-height: 1.5; }
+    .ok { color: var(--verde); font-size: 13.5px; font-weight: 600; }
+    .rodape {
+      margin-top: 10px;
+      display: flex;
+      gap: 14px;
+      font-size: 10.5px;
+      color: var(--txt3);
+    }
+    .rodape b { color: var(--txt2); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="barra">
+    <span class="logo">✨</span>
+    <input id="entrada" autocomplete="off" spellcheck="false"
+      placeholder='Crie uma automação ou ative um modo… ex.: "às 18h, me avise de parar"' />
+  </div>
+  <div class="resultados" id="resultados"></div>
+  <div class="rodape"><span><b>Enter</b> confirmar</span><span><b>↑↓</b> navegar</span><span><b>Esc</b> fechar</span></div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const entrada = $('#entrada');
+    const resultados = $('#resultados');
+
+    let modos = [];
+    let itens = []; // modos visíveis na lista
+    let selecao = 0;
+    let pendente = null; // regra do parser aguardando Enter
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+    }
+
+    async function carregar() {
+      const dados = await window.maestro.getData();
+      modos = dados.modos || [];
+    }
+
+    function limpar() {
+      entrada.value = '';
+      pendente = null;
+      itens = [];
+      selecao = 0;
+      resultados.innerHTML = '';
+    }
+
+    // Frases de automação não são busca de modo
+    function pareceFrase(t) {
+      return t.includes(',') || /^(quando|sempre que|toda vez|assim que|todo dia|todos os dias|diariamente|as |às |a cada|ao )/i.test(t);
+    }
+
+    function renderModos() {
+      const t = entrada.value.trim().toLowerCase();
+      pendente = null;
+      if (!t || pareceFrase(t)) {
+        itens = [];
+        resultados.innerHTML = '';
+        return;
+      }
+      itens = modos.filter((m) => m.name.toLowerCase().includes(t));
+      selecao = 0;
+      resultados.innerHTML = itens.map((m, i) => `
+        <button class="row ${i === selecao ? 'sel' : ''}" data-i="${i}">
+          <span class="emoji">${m.emoji}</span> Ativar modo "${esc(m.name)}"
+          <span class="tag">MODO</span>
+        </button>
+      `).join('');
+      resultados.querySelectorAll('[data-i]').forEach((b) => {
+        b.addEventListener('click', () => ativarModo(itens[+b.dataset.i]));
+      });
+    }
+
+    async function ativarModo(modo) {
+      resultados.innerHTML = `<div class="preview"><span class="ok">${modo.emoji} Modo "${esc(modo.name)}" ativado!</span></div>`;
+      await window.maestro.rodarModo(modo.id);
+      setTimeout(fechar, 800);
+    }
+
+    async function interpretar() {
+      const frase = entrada.value.trim();
+      if (!frase) return;
+      resultados.innerHTML = '<div class="preview"><span class="dica">Interpretando…</span></div>';
+      const res = await window.maestro.parse(frase);
+      if (!res.ok) {
+        resultados.innerHTML = `
+          <div class="preview">
+            <div class="erro">✕ ${esc(res.erro)}</div>
+            <div class="dica">${esc(res.dica || '')}</div>
+          </div>`;
+        return;
+      }
+      pendente = res.rule;
+      resultados.innerHTML = `
+        <div class="preview">
+          <div class="linha">
+            <span class="chip">⚡ ${esc(res.resumo.gatilho)}</span>
+            <span class="seta">→</span>
+            ${res.resumo.acoes.map((a) => `<span class="chip acao">${esc(a)}</span>`).join('')}
+          </div>
+          <div class="dica"><b>Enter</b> cria a regra · <b>Esc</b> cancela</div>
+        </div>`;
+    }
+
+    async function criarRegra() {
+      await window.maestro.addRegra(pendente);
+      pendente = null;
+      resultados.innerHTML = '<div class="preview"><span class="ok">✓ Regra criada — já está funcionando.</span></div>';
+      setTimeout(fechar, 900);
+    }
+
+    function fechar() {
+      limpar();
+      window.maestro.fecharPaleta();
+    }
+
+    entrada.addEventListener('input', renderModos);
+    entrada.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (pendente) { pendente = null; renderModos(); }
+        else fechar();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!itens.length) return;
+        e.preventDefault();
+        selecao = (selecao + (e.key === 'ArrowDown' ? 1 : itens.length - 1)) % itens.length;
+        resultados.querySelectorAll('.row').forEach((r, i) => r.classList.toggle('sel', i === selecao));
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (pendente) return criarRegra();
+        if (itens.length) return ativarModo(itens[selecao]);
+        interpretar();
+      }
+    });
+
+    window.maestro.onPaletaAbrir(async () => {
+      limpar();
+      await carregar();
+      entrada.focus();
+    });
+
+    carregar();
+    entrada.focus();
+  </script>
+</body>
+</html>

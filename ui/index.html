@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAESTRO</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Sprite de ícones (stroke) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5z"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v6.3L4.7 17a3 3 0 0 0 2.6 4.5h9.4a3 3 0 0 0 2.6-4.5L14 8.3V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 4 9 15 15 0 0 1-4 9 15 15 0 0 1-4-9 15 15 0 0 1 4-9z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+      <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+      <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v3"/><path d="M15 2v3"/><path d="M9 19v3"/><path d="M15 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></symbol>
+      <symbol id="i-hd" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/></symbol>
+      <symbol id="i-bat" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/></symbol>
+      <symbol id="i-net" viewBox="0 0 24 24"><path d="M7 3v13"/><path d="m3 12 4 4 4-4"/><path d="M17 21V8"/><path d="m13 12 4-4 4 4"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M10 4v16"/><path d="M14 4v16"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Barra de título -->
+  <div class="titlebar">
+    <div class="titlebar-brand"><span class="dot"></span>MAESTRO
+      <button id="pausa-badge" class="pausa-badge escondido" title="Automações pausadas — clique para retomar">⏸ pausado · retomar</button>
+    </div>
+    <div class="titlebar-controls">
+      <button id="btn-pausa" title="Pausar automações por 1 hora"><svg class="ic" width="13" height="13"><use href="#i-pause"/></svg></button>
+      <button id="btn-min" title="Minimizar"><svg class="ic" width="13" height="13"><use href="#i-min"/></svg></button>
+      <button id="btn-max" title="Maximizar"><svg class="ic" width="11" height="11"><use href="#i-max"/></svg></button>
+      <button id="btn-close" class="close" title="Fechar"><svg class="ic" width="13" height="13"><use href="#i-x"/></svg></button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <img class="logo-icon" src="../assets/icon.png" alt="" />
+        <div class="logo-text">MAESTRO<span>piloto automático</span></div>
+      </div>
+
+      <div class="nav-label">Geral</div>
+      <nav>
+        <button class="nav-item active" data-secao="inicio"><svg class="ic" width="18" height="18"><use href="#i-dash"/></svg>Início</button>
+        <button class="nav-item" data-secao="modos"><svg class="ic" width="18" height="18"><use href="#i-rocket"/></svg>Modos</button>
+        <button class="nav-item" data-secao="regras"><svg class="ic" width="18" height="18"><use href="#i-zap"/></svg>Regras</button>
+        <button class="nav-item" data-secao="pulso"><svg class="ic" width="18" height="18"><use href="#i-pulse"/></svg>Pulso</button>
+        <button class="nav-item" data-secao="organizador"><svg class="ic" width="18" height="18"><use href="#i-folder"/></svg>Organizador</button>
+        <button class="nav-item" data-secao="historico"><svg class="ic" width="18" height="18"><use href="#i-clock"/></svg>Histórico</button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sc-titulo"><svg class="ic" width="14" height="14"><use href="#i-spark"/></svg> Comando</div>
+        <p>Descreva a automação em português e confirme a regra antes de ativar.</p>
+      </div>
+      <div class="sidebar-footer">v1.1 · seu PC no piloto automático</div>
+    </aside>
+
+    <!-- Conteúdo -->
+    <main class="main">
+
+      <!-- ============ INÍCIO ============ -->
+      <section id="secao-inicio" class="secao ativa">
+        <header class="cabecalho hero">
+          <div>
+            <div class="data-hoje" id="data-hoje"></div>
+            <h1 id="saudacao">Olá</h1>
+            <p class="sub">Seu PC está no piloto automático.</p>
+          </div>
+        </header>
+
+        <!-- Comando rápido -->
+        <div class="magic-wrap">
+          <div class="magic-bar">
+            <svg class="ic magic-icon" width="19" height="19"><use href="#i-spark"/></svg>
+            <input type="text" class="magic-input" id="magic-inicio"
+              placeholder='Descreva uma automação… ex.: "quando eu baixar um pdf, mova para Documentos"' />
+            <button class="btn-magic" data-input="magic-inicio">Criar automação</button>
+          </div>
+          <div class="magic-preview" id="preview-inicio"></div>
+          <div class="magic-hints">
+            <span>Experimente</span>
+            <button class="hint" data-frase="quando eu baixar um pdf, mova para Documentos">baixar pdf → Documentos</button>
+            <button class="hint" data-frase="todo dia às 18:00, me avise de fazer uma pausa">lembrete diário</button>
+            <button class="hint" data-frase="quando baixar uma imagem, mova para Imagens e me avise">organizar imagens</button>
+            <button class="hint" data-frase="quando o disco passar de 90%, me avise">alerta de disco cheio</button>
+          </div>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="stats" id="stats"></div>
+
+        <!-- Modos rápidos -->
+        <div class="bloco">
+          <div class="bloco-titulo"><h2>Modos rápidos</h2><button class="btn-link" data-ir="modos">gerenciar <svg class="ic" width="13" height="13"><use href="#i-arrow"/></svg></button></div>
+          <div class="modos-rapidos" id="modos-rapidos"></div>
+        </div>
+
+        <!-- Atividade recente -->
+        <div class="bloco">
+          <div class="bloco-titulo"><h2>Atividade recente</h2><button class="btn-link" data-ir="historico">ver tudo <svg class="ic" width="13" height="13"><use href="#i-arrow"/></svg></button></div>
+          <div class="atividade" id="atividade-recente"></div>
+        </div>
+      </section>
+
+      <!-- ============ MODOS ============ -->
+      <section id="secao-modos" class="secao">
+        <header class="cabecalho">
+          <h1>Modos</h1>
+          <p class="sub">Cenas de um clique: abra vários apps, sites e pastas de uma vez.</p>
+        </header>
+        <div class="modos-grid" id="modos-grid"></div>
+      </section>
+
+      <!-- ============ REGRAS ============ -->
+      <section id="secao-regras" class="secao">
+        <header class="cabecalho">
+          <h1>Regras</h1>
+          <p class="sub">Quando X acontecer, faça Y — automaticamente.</p>
+        </header>
+
+        <div class="magic-wrap">
+          <div class="magic-bar">
+            <svg class="ic magic-icon" width="19" height="19"><use href="#i-spark"/></svg>
+            <input type="text" class="magic-input" id="magic-regras"
+              placeholder='Escreva a regra em português… ex.: "a cada 45 minutos, me lembre de alongar"' />
+            <button class="btn-magic" data-input="magic-regras">Criar</button>
+          </div>
+          <div class="magic-preview" id="preview-regras"></div>
+        </div>
+
+        <div class="bloco-titulo" style="margin-top:28px">
+          <h2>Suas regras</h2>
+          <div class="bloco-botoes">
+            <button class="btn secundario" id="btn-exportar" title="Salvar regras, modos e organizador em um arquivo"><svg class="ic" width="14" height="14"><use href="#i-download"/></svg> Exportar</button>
+            <button class="btn secundario" id="btn-importar" title="Restaurar de um arquivo de backup"><svg class="ic" width="14" height="14"><use href="#i-upload"/></svg> Importar</button>
+            <button class="btn secundario" id="btn-regra-manual"><svg class="ic" width="14" height="14"><use href="#i-plus"/></svg> Criar manualmente</button>
+          </div>
+        </div>
+        <div class="regras-lista" id="regras-lista"></div>
+      </section>
+
+      <!-- ============ PULSO ============ -->
+      <section id="secao-pulso" class="secao">
+        <header class="cabecalho">
+          <h1>Pulso</h1>
+          <p class="sub">O coração do seu PC, em tempo real — e regras que reagem a ele.</p>
+        </header>
+
+        <div class="pulso-grid" id="pulso-grid"></div>
+
+        <div class="bloco">
+          <div class="bloco-titulo"><h2>Alertas do sistema</h2></div>
+          <p class="pulso-explica">Um clique cria a regra — ou escreva a sua no campo de comando:
+            <em>"quando o disco passar de 90%, me avise"</em>. Os alertas usam histerese: avisam uma vez
+            quando o limite é cruzado e só rearmam quando o valor volta ao normal.</p>
+          <div class="alertas-rapidos" id="alertas-rapidos"></div>
+        </div>
+      </section>
+
+      <!-- ============ ORGANIZADOR ============ -->
+      <section id="secao-organizador" class="secao">
+        <header class="cabecalho">
+          <h1>Organizador automático</h1>
+          <p class="sub">Sua pasta se organiza sozinha, em tempo real, por categoria.</p>
+        </header>
+
+        <div class="card organizador-card">
+          <div class="organizador-topo">
+            <div>
+              <div class="org-status" id="org-status">Desativado</div>
+              <div class="org-pasta">Pasta vigiada: <strong id="org-pasta">~/Downloads</strong>
+                <button class="btn-link" id="btn-org-pasta">alterar</button>
+              </div>
+            </div>
+            <label class="switch grande">
+              <input type="checkbox" id="org-toggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="org-explica">Quando um arquivo novo aparecer na pasta vigiada, o MAESTRO o move para a
+            <strong>pasta real do sistema</strong>, organizado em subpastas por extensão — um PDF vai para
+            <code>Documentos/PDF</code>, uma foto para <code>Imagens/PNG</code>, um vídeo para <code>Vídeos/MP4</code>.
+            Você pode trocar o destino de cada categoria abaixo.</p>
+
+          <div class="org-acoes">
+            <button class="btn secundario" id="btn-organizar-agora"><svg class="ic" width="14" height="14"><use href="#i-folder"/></svg> Organizar pasta agora</button>
+            <div class="org-autostart">
+              <div>
+                <div class="oa-titulo">Iniciar com o PC</div>
+                <div class="oa-sub">abre em segundo plano, na bandeja do sistema</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autostart-toggle" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="org-categorias" id="org-categorias"></div>
+        </div>
+      </section>
+
+      <!-- ============ HISTÓRICO ============ -->
+      <section id="secao-historico" class="secao">
+        <header class="cabecalho">
+          <h1>Histórico</h1>
+          <p class="sub">Tudo o que o MAESTRO já fez por você.</p>
+        </header>
+        <div class="bloco-titulo">
+          <h2 id="historico-contagem"></h2>
+          <button class="btn secundario" id="btn-limpar-historico"><svg class="ic" width="14" height="14"><use href="#i-trash"/></svg> Limpar</button>
+        </div>
+        <div class="atividade" id="historico-lista"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ MODAL: MODO ============ -->
+  <div class="modal-fundo" id="modal-modo">
+    <div class="modal">
+      <h2 id="modal-modo-titulo">Novo modo</h2>
+      <label class="campo">
+        <span>Nome do modo</span>
+        <input type="text" id="modo-nome" placeholder="ex.: Modo Trabalho" />
+      </label>
+      <label class="campo">
+        <span>Ícone</span>
+        <div class="emoji-row" id="modo-emojis"></div>
+      </label>
+      <div class="campo">
+        <span>O que este modo abre</span>
+        <div id="modo-itens"></div>
+        <div class="item-add">
+          <select id="modo-item-tipo">
+            <option value="app">Aplicativo</option>
+            <option value="url">Site (URL)</option>
+            <option value="folder">Pasta</option>
+          </select>
+          <div class="app-picker">
+            <input type="text" id="modo-item-valor" autocomplete="off" placeholder="busque um app… ex.: chrome, code, spotify" />
+            <div class="app-resultados escondido" id="app-resultados"></div>
+          </div>
+          <button class="btn secundario" id="btn-modo-add-item">Adicionar</button>
+        </div>
+        <div class="picker-dica" id="picker-dica">Digite para buscar nos apps instalados — clique para adicionar.</div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn secundario" data-fechar="modal-modo">Cancelar</button>
+        <button class="btn primario" id="btn-modo-salvar">Salvar modo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: REGRA MANUAL ============ -->
+  <div class="modal-fundo" id="modal-regra">
+    <div class="modal">
+      <h2 id="modal-regra-titulo">Nova regra</h2>
+      <label class="campo">
+        <span>Nome da regra</span>
+        <input type="text" id="regra-nome" placeholder="ex.: Organizar PDFs" />
+      </label>
+      <label class="campo">
+        <span>Gatilho — quando isso acontecer…</span>
+        <select id="regra-gatilho-tipo">
+          <option value="file">Novo arquivo em uma pasta</option>
+          <option value="time">Horário e dias da semana</option>
+          <option value="process">Quando um aplicativo abrir</option>
+          <option value="interval">A cada X minutos</option>
+          <option value="system">Estado do sistema (CPU, memória, disco, bateria)</option>
+        </select>
+      </label>
+      <div class="campo" id="gatilho-file">
+        <div class="linha">
+          <input type="text" id="gatilho-pasta" placeholder="Pasta (ex.: ~/Downloads)" value="~/Downloads" />
+          <input type="text" id="gatilho-exts" placeholder="Extensões (ex.: pdf, png) — vazio = todas" />
+        </div>
+      </div>
+      <div class="campo escondido" id="gatilho-time">
+        <input type="time" id="gatilho-hora" value="18:00" />
+        <div class="dias-semana" id="gatilho-dias" aria-label="Dias da semana">
+          <label class="dia-check"><input type="checkbox" value="1" /><span>Seg</span></label>
+          <label class="dia-check"><input type="checkbox" value="2" /><span>Ter</span></label>
+          <label class="dia-check"><input type="checkbox" value="3" /><span>Qua</span></label>
+          <label class="dia-check"><input type="checkbox" value="4" /><span>Qui</span></label>
+          <label class="dia-check"><input type="checkbox" value="5" /><span>Sex</span></label>
+          <label class="dia-check"><input type="checkbox" value="6" /><span>Sáb</span></label>
+          <label class="dia-check"><input type="checkbox" value="0" /><span>Dom</span></label>
+        </div>
+        <div class="picker-dica">Nenhum dia marcado executa todos os dias.</div>
+      </div>
+      <div class="campo escondido" id="gatilho-process">
+        <input type="text" id="gatilho-app" placeholder="Aplicativo (ex.: VS Code, Spotify, Chrome)" />
+      </div>
+      <div class="campo escondido" id="gatilho-interval">
+        <input type="number" id="gatilho-minutos" min="1" value="30" /> <span class="mini">minutos</span>
+      </div>
+      <div class="campo escondido" id="gatilho-system">
+        <div class="linha">
+          <select id="gatilho-metrica">
+            <option value="cpu">CPU</option>
+            <option value="ram">Memória</option>
+            <option value="disk">Disco</option>
+            <option value="battery">Bateria</option>
+          </select>
+          <select id="gatilho-op">
+            <option value=">">acima de</option>
+            <option value="<">abaixo de</option>
+          </select>
+          <input type="number" id="gatilho-valor" min="1" max="100" value="90" /> <span class="mini">%</span>
+        </div>
+        <div class="linha" style="margin-top:8px">
+          <input type="number" id="gatilho-sustain" min="0" value="0" /> <span class="mini">segundos sustentados (0 = dispara na hora)</span>
+        </div>
+      </div>
+
+      <div class="campo">
+        <span>Ações — faça isso:</span>
+        <div id="regra-acoes"></div>
+        <div class="item-add">
+          <select id="regra-acao-tipo">
+            <option value="move">Mover arquivo para pasta</option>
+            <option value="notify">Enviar notificação</option>
+            <option value="app">Abrir app</option>
+            <option value="open">Abrir site/pasta</option>
+            <option value="command">Executar comando</option>
+          </select>
+          <input type="text" id="regra-acao-valor" placeholder="valor (pasta, mensagem, app…)" />
+          <button class="btn secundario" id="btn-regra-add-acao">Adicionar</button>
+        </div>
+      </div>
+      <div class="modal-acoes">
+        <button class="btn secundario" data-fechar="modal-regra">Cancelar</button>
+        <button class="btn primario" id="btn-regra-salvar">Criar regra</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
